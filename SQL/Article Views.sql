@@ -18,6 +18,7 @@ def article_views(views: pd.DataFrame) -> pd.DataFrame:
     # Create a DataFrame with the sorted unique author_ids and rename the 'author_id' column to 'id'
     result_df = pd.DataFrame({'id': unique_authors})
     return result_df
+    
 
  -- 
 
