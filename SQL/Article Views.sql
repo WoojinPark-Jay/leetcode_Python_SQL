@@ -5,7 +5,6 @@ ORDER BY id ASC;
 
 
 #python Version
-    
 
     
 import pandas as pd
