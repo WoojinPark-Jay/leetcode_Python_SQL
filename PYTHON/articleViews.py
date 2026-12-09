@@ -11,6 +11,8 @@ def article_views(views: pd.DataFrame) -> pd.DataFrame:
     result_df = pd.DataFrame({'id': unique_authors})
     return result_df
 
+
+
 ''' 
 Table: Views
 
