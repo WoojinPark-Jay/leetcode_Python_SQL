@@ -67,7 +67,7 @@ select * from t where rn =1 ;
 
 
 
---
+-- transactions
 
 | user_id | ts    | amount |
 | ------- | ----- | ------ |
@@ -94,10 +94,48 @@ FROM transactions;
 
 
 
+-- monthly_revenue
+
+| restaurant_id | month   | revenue |
+| ------------- | ------- | ------- |
+| R1            | 2026-01 | 100     |
+| R1            | 2026-02 | 120     |
+| R1            | 2026-03 | 90      |
+
+
+select restaurant_id, month,
+  lag(revenue) over (partition by restuarant_id order by month) as prev_rev,
+  round (100.0 * (revenue - lag(revenue) over (partition by restuarant_id order by month)) 
+  / nullif( lag(revenue) over (partition by restuarant_id order by month),0) ,1) as mon_pct 
+from monthly_revenue
 
 
 
 
 
 
+| store_id | orders |
+| -------- | ------ |
+| S1       | 10     |
+| S2       | 0      |
+| S3       | NULL   |
+| S4       | 5      |
 
+
+SELECT
+  store_id,
+  orders,
+  NULLIF(orders, 0)                       AS nullif_0,
+  COALESCE(orders, 0)                     AS coalesce_0,
+  COALESCE(NULLIF(orders, 0), -1)         AS both_combined,
+  100.0 / NULLIF(orders, 0)               AS safe_div,
+  COALESCE(100.0 / NULLIF(orders, 0), 0)  AS safe_div_filled
+FROM stores;
+
+| 컬럼              | 하는 일                     | 값이 바뀐 행        |
+| --------------- | ------------------------ | -------------- |
+| nullif_0        | 0 → NULL                 | S2 (0 → NULL)  |
+| coalesce_0      | NULL → 0                 | S3 (NULL → 0)  |
+| both_combined   | 0을 NULL로 바꾼 뒤, NULL을 −1로 | S2, S3 둘 다 −1  |
+| safe_div        | 0으로 나누기 방지               | S2는 에러 대신 NULL |
+| safe_div_filled | 위 결과의 NULL을 0으로          | S2, S3 둘 다 0   |
