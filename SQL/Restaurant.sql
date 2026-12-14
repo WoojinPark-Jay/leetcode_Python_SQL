@@ -132,6 +132,13 @@ SELECT
   COALESCE(100.0 / NULLIF(orders, 0), 0)  AS safe_div_filled
 FROM stores;
 
+| store_id | orders | nullif_0 | coalesce_0 | both_combined | safe_div | safe_div_filled |
+| -------- | ------ | -------- | ---------- | ------------- | -------- | --------------- |
+| S1       | 10     | 10       | 10         | 10            | 10.0     | 10.0            |
+| S2       | 0      | NULL     | 0          | −1            | NULL     | 0               |
+| S3       | NULL   | NULL     | 0          | −1            | NULL     | 0               |
+| S4       | 5      | 5        | 5          | 5             | 20.0     | 20.0            |
+
 | 컬럼              | 하는 일                     | 값이 바뀐 행        |
 | --------------- | ------------------------ | -------------- |
 | nullif_0        | 0 → NULL                 | S2 (0 → NULL)  |
@@ -139,3 +146,10 @@ FROM stores;
 | both_combined   | 0을 NULL로 바꾼 뒤, NULL을 −1로 | S2, S3 둘 다 −1  |
 | safe_div        | 0으로 나누기 방지               | S2는 에러 대신 NULL |
 | safe_div_filled | 위 결과의 NULL을 0으로          | S2, S3 둘 다 0   |
+
+
+
+
+
+
+
