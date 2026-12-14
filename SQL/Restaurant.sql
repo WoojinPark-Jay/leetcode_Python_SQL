@@ -6,7 +6,6 @@ from orders
 group by restaurant_id
 
 
-
 --pandas에서는 COALESCE가 fillna(), NULLIF가 replace(0, np.nan)이에요.
 
 -- orders 
@@ -122,6 +121,7 @@ from monthly_revenue
 | S4       | 5      |
 
 
+  
 SELECT
   store_id,
   orders,
@@ -146,6 +146,83 @@ FROM stores;
 | both_combined   | 0을 NULL로 바꾼 뒤, NULL을 −1로 | S2, S3 둘 다 −1  |
 | safe_div        | 0으로 나누기 방지               | S2는 에러 대신 NULL |
 | safe_div_filled | 위 결과의 NULL을 0으로          | S2, S3 둘 다 0   |
+
+
+
+
+
+--tx 
+| tx_id | user_id | ts (DATETIME)       | amount |
+| ----- | ------- | ------------------- | ------ |
+| 1     | U1      | 2026-03-01 09:15:00 | 20     |
+| 2     | U1      | 2026-03-01 09:17:00 | 20     |
+| 3     | U1      | 2026-03-03 22:40:00 | 50     |
+| 4     | U2      | 2026-03-02 14:00:00 | 100    |
+| 5     | U2      | 2026-03-09 10:30:00 | 30     |
+| 6     | U1      | 2026-03-10 08:00:00 | 15     |
+| 7     | U2      | 2026-04-05 19:45:00 | 60     |
+
+
+select 
+  tx_id, ts,
+  date(ts) as d,
+  year(ts) as y,
+  month(ts) as m,
+  day(ts) as  dd,
+  hour(ts) as h,
+  minute(ts) as mi,
+  quarter(ts) as q
+from tx 
+| tx_id | d          | y    | m | dd | h  | mi | q |
+| ----- | ---------- | ---- | - | -- | -- | -- | - |
+| 1     | 2026-03-01 | 2026 | 3 | 1  | 9  | 15 | 1 |
+| 2     | 2026-03-01 | 2026 | 3 | 1  | 9  | 17 | 1 |
+| 3     | 2026-03-03 | 2026 | 3 | 3  | 22 | 40 | 1 |
+| 4     | 2026-03-02 | 2026 | 3 | 2  | 14 | 0  | 1 |
+| 5     | 2026-03-09 | 2026 | 3 | 9  | 10 | 30 | 1 |
+| 6     | 2026-03-10 | 2026 | 3 | 10 | 8  | 0  | 1 |
+| 7     | 2026-04-05 | 2026 | 4 | 5  | 19 | 45 | 2 |
+
+
+select 
+  tx_id,date(ts) as d,
+  dayofweek(ts) as dow,
+  weekday(ts) as wd,
+  dayname(ts) as dname
+from tx
+
+| tx_id | d     | dow | wd | dname   |
+| ----- | ----- | --- | -- | ------- |
+| 1     | 03-01 | 1   | 6  | Sunday  |
+| 3     | 03-03 | 3   | 1  | Tuesday |
+| 4     | 03-02 | 2   | 0  | Monday  |
+| 7     | 04-05 | 1   | 6  | Sunday  |
+
+
+
+select 
+  tx_id,
+  date_format(ts, '%Y-%m') as ym
+from tx
+
+
+-- 최근 30일
+WHERE ts >= CURRENT_DATE - INTERVAL 30 DAY
+
+-- 오늘 하루
+WHERE ts >= CURRENT_DATE
+  AND ts <  CURRENT_DATE + INTERVAL 1 DAY
+
+-- 지난달 전체
+WHERE ts >= DATE_FORMAT(CURRENT_DATE - INTERVAL 1 MONTH, '%Y-%m-01')
+  AND ts <  DATE_FORMAT(CURRENT_DATE, '%Y-%m-01')
+
+-- 가입 후 경과 일수
+SELECT user_id, DATEDIFF(CURRENT_DATE, signup_date) AS days_since_signup
+where order_date between current_date - interval 6 day and current_date
+
+
+
 
 
 
